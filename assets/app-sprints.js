@@ -7,9 +7,6 @@ $(document).ready(function () {
     const config = window.taigaConfig || {};
     window.apiUrl = window.apiUrl || config.servers?.default?.api_url;
 
-    // Load projects first for sprint project names
-    let allProjects = [];
-
     TTTaiga.Sprints = {
         load: function (page = 1) {
             taigaReplaceUrlQuery({ ...taigaGetFilterParams(), page: page });
@@ -17,21 +14,13 @@ $(document).ready(function () {
 
             $('#sprintsContent').html(`<div class="loading-spinner text-center p-3"><div class="spinner-border text-primary" role="status"></div></div>`);
 
-            // Ensure projects are loaded before rendering sprints
-            if (allProjects.length === 0) {
-                TTTaiga.API.get('api.php/projects', {}, {
-                    success: function (projects) {
-                        allProjects = projects;
-                        this.fetchSprints(params);
-                    }.bind(this),
-                    onError: function () {
-                        // Fallback: fetch sprints anyway, project_extra_info will be used
-                        this.fetchSprints(params);
-                    }.bind(this)
-                });
-            } else {
+            // Use shared project cache
+            TTTaiga.ProjectsCache.fetch().then(function() {
                 this.fetchSprints(params);
-            }
+            }.bind(this)).catch(function() {
+                // Fallback: fetch sprints anyway, project_extra_info will be used
+                this.fetchSprints(params);
+            }.bind(this));
         },
         fetchSprints: function (params) {
             TTTaiga.API.get('api.php/milestones', params, {
@@ -50,6 +39,7 @@ $(document).ready(function () {
                 $('#sprintsContent').html(`<div class="text-muted italic p-3 text-center"><em>(kosong)</em></div>`);
                 return;
             }
+            const allProjects = TTTaiga.ProjectsCache.get() || [];
             let html = '<div class="row taiga-list-grid">';
             sprints.forEach(sprint => {
                 const project = allProjects.find(p => p.id === sprint.project) || {};
@@ -68,13 +58,13 @@ $(document).ready(function () {
                             <div class="taiga-card-meta mt-2">
                                 <div class="row g-0">
                                     <div class="col-6">
-                                        <small class="text-muted text-truncate d-block">Project: <strong>${projectName}</strong></small>
-                                        <small class="text-muted text-truncate d-block">Start: <strong>${taigaFormatDateCard(sprint.estimated_start)}</strong></small>
-                                        <small class="text-muted text-truncate d-block">Created: <strong>${taigaFormatDateCard(sprint.created_date)}</strong></small>
+                                        ${taigaTruncated('Project', projectName)}
+                                        ${taigaTruncated('Start', taigaFormatDateCard(sprint.estimated_start))}
+                                        ${taigaTruncated('Created', taigaFormatDateCard(sprint.created_date))}
                                     </div>
                                     <div class="col-6 text-end">
-                                        <small class="text-muted text-truncate d-block">Finish: <strong>${taigaFormatDateCard(sprint.estimated_finish)}</strong></small>
-                                        <small class="text-muted text-truncate d-block">Modified: <strong>${taigaFormatDateCard(sprint.modified_date)}</strong></small>
+                                        ${taigaTruncated('Finish', taigaFormatDateCard(sprint.estimated_finish))}
+                                        ${taigaTruncated('Modified', taigaFormatDateCard(sprint.modified_date))}
                                     </div>
                                 </div>
                             </div>

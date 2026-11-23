@@ -53,7 +53,6 @@ $(document).ready(function () {
                 const owner = task.owner_extra_info ? task.owner_extra_info.full_name_display : 'Unknown';
 
                 const usorInfo = task.user_story_extra_info ? task.user_story_extra_info.subject : (task.user_story ? `Usor #${task.user_story}` : '');
-                const usorHtml = usorInfo ? `<small class="text-muted d-block text-truncate">In Usor: <strong>${usorInfo}</strong></small>` : '';
 
                 const refHtml = task.ref ? `<small class="text-muted mt-1">#${task.ref}</small>` : '';
 
@@ -75,12 +74,12 @@ $(document).ready(function () {
                             <div class="taiga-card-meta">
                                 <div class="row g-0">
                                     <div class="col-6">
-                                        <small class="text-muted text-truncate d-block">Assigned: <strong>${assignedTo}</strong></small>
-                                        ${usorHtml}
+                                        ${taigaTruncated('Assigned', assignedTo)}
+                                        ${usorInfo ? taigaTruncated('In Usor', usorInfo) : ''}
                                     </div>
                                     <div class="col-6 text-end">
-                                        <small class="text-muted text-truncate d-block">Created: <strong>${taigaFormatDateCard(task.created_date)}</strong></small>
-                                        <small class="text-muted text-truncate d-block">Modified: <strong>${taigaFormatDateCard(task.modified_date)}</strong></small>
+                                        ${taigaTruncated('Created', taigaFormatDateCard(task.created_date))}
+                                        ${taigaTruncated('Modified', taigaFormatDateCard(task.modified_date))}
                                     </div>
                                 </div>
                             </div>

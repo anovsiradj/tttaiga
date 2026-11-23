@@ -62,11 +62,11 @@ $(document).ready(function () {
                             <div class="taiga-card-meta">
                                 <div class="row g-0">
                                     <div class="col-6">
-                                        <small class="text-muted text-truncate d-block">Assigned: <strong>${assignedTo}</strong></small>
+                                        ${taigaTruncated('Assigned', assignedTo)}
                                     </div>
                                     <div class="col-6 text-end">
-                                        <small class="text-muted text-truncate d-block">Created: <strong>${taigaFormatDateCard(issue.created_date)}</strong></small>
-                                        <small class="text-muted text-truncate d-block">Modified: <strong>${taigaFormatDateCard(issue.modified_date)}</strong></small>
+                                        ${taigaTruncated('Created', taigaFormatDateCard(issue.created_date))}
+                                        ${taigaTruncated('Modified', taigaFormatDateCard(issue.modified_date))}
                                     </div>
                                 </div>
                             </div>

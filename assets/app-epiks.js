@@ -8,8 +8,6 @@ $(document).ready(function () {
 
     window.apiUrl = window.apiUrl || config.servers?.default?.api_url;
 
-    let allProjects = [];
-
     TTTaiga.Epiks = {
         load: function (page = 1) {
             taigaReplaceUrlQuery({ ...taigaGetFilterParams(), page: page });
@@ -38,6 +36,7 @@ $(document).ready(function () {
                 $('#epicsContent').html(`<div class="text-muted italic p-3 text-center"><em>(kosong)</em></div>`);
                 return;
             }
+            const allProjects = TTTaiga.ProjectsCache.get() || [];
             let html = '<div class="row taiga-list-grid">';
             epics.forEach(epic => {
                 const project = allProjects.find(p => p.id === epic.project) || {};
@@ -67,12 +66,12 @@ $(document).ready(function () {
                             <div class="taiga-card-meta">
                                 <div class="row g-0">
                                     <div class="col-6">
-                                        <small class="text-muted text-truncate d-block">Assigned: <strong>${assignedTo}</strong></small>
-                                        <small class="text-muted text-truncate d-block">Project: <strong>${projectName}</strong></small>
+                                        ${taigaTruncated('Assigned', assignedTo)}
+                                        ${taigaTruncated('Project', projectName)}
                                     </div>
                                     <div class="col-6 text-end">
-                                        <small class="text-muted text-truncate d-block">Created: <strong>${taigaFormatDateCard(epic.created_date)}</strong></small>
-                                        <small class="text-muted text-truncate d-block">Modified: <strong>${taigaFormatDateCard(epic.modified_date)}</strong></small>
+                                        ${taigaTruncated('Created', taigaFormatDateCard(epic.created_date))}
+                                        ${taigaTruncated('Modified', taigaFormatDateCard(epic.modified_date))}
                                     </div>
                                 </div>
                             </div>
@@ -171,68 +170,65 @@ $(document).ready(function () {
         }
     };
 
-    // Load projects first
-    TTTaiga.API.get('api.php/projects', {}, {
-        success: function (projects) {
-            allProjects = projects;
-            
-            $('#bulkCreateEpicModal').on('show.bs.modal', function() { 
-                TTTaiga.Epiks.populateBulkCreateDropdowns(); 
+    // Ensure projects loaded for modal dropdowns
+    TTTaiga.ProjectsCache.fetch().then(function() {
+        $('#bulkCreateEpicModal').on('show.bs.modal', function() { 
+            TTTaiga.Epiks.populateBulkCreateDropdowns(); 
+        });
+        $('#submitBulkCreateEpic').on('click', () => TTTaiga.Epiks.submitBulkCreate());
+        $('#previewBulkCreateEpic').on('click', function () {
+            const items = taigaParseBulkLines($('#bulkCreateEpicText').val());
+            $('#bulkCreateEpicPreview').toggleClass('d-none', items.length === 0);
+            taigaRenderBulkPreview($('#epicPreviewContent'), items, 'subject');
+        });
+        $('#bulkUpdateEpicModal').on('show.bs.modal', () => TTTaiga.BulkUpdate.open('epics'));
+        $('#submitBulkUpdateEpic').on('click', () => TTTaiga.BulkUpdate.submit('epics'));
+        $('#confirmBulkDeleteEpics').on('click', () => TTTaiga.Epiks.deleteBulk());
+        $('#submitSingleEpic').on('click', function () {
+            TTTaiga.Form.saveModal({
+                endpoint: 'api.php/epics',
+                formId: 'singleEpicForm',
+                modalId: 'singleEpicModal',
+                listFn: () => TTTaiga.Epiks.load(),
+                data: {
+                    project: parseInt($('#singleEpicProject').val()),
+                    subject: $('#singleEpicSubject').val(),
+                    description: $('#singleEpicDescription').val(),
+                    status: $('#singleEpicStatus').val() ? parseInt($('#singleEpicStatus').val()) : undefined,
+                    assigned_to: $('#singleEpicAssignee').val() ? parseInt($('#singleEpicAssignee').val()) : undefined,
+                    color: $('#singleEpicColor').val() || undefined
+                }
             });
-            $('#submitBulkCreateEpic').on('click', () => TTTaiga.Epiks.submitBulkCreate());
-            $('#previewBulkCreateEpic').on('click', function () {
-                const items = taigaParseBulkLines($('#bulkCreateEpicText').val());
-                $('#bulkCreateEpicPreview').toggleClass('d-none', items.length === 0);
-                taigaRenderBulkPreview($('#epicPreviewContent'), items, 'subject');
-            });
-            $('#bulkUpdateEpicModal').on('show.bs.modal', () => TTTaiga.BulkUpdate.open('epics'));
-            $('#submitBulkUpdateEpic').on('click', () => TTTaiga.BulkUpdate.submit('epics'));
-            $('#confirmBulkDeleteEpics').on('click', () => TTTaiga.Epiks.deleteBulk());
-            $('#submitSingleEpic').on('click', function () {
-                TTTaiga.Form.saveModal({
-                    endpoint: 'api.php/epics',
-                    formId: 'singleEpicForm',
-                    modalId: 'singleEpicModal',
-                    listFn: () => TTTaiga.Epiks.load(),
-                    data: {
-                        project: parseInt($('#singleEpicProject').val()),
-                        subject: $('#singleEpicSubject').val(),
-                        description: $('#singleEpicDescription').val(),
-                        status: $('#singleEpicStatus').val() ? parseInt($('#singleEpicStatus').val()) : undefined,
-                        assigned_to: $('#singleEpicAssignee').val() ? parseInt($('#singleEpicAssignee').val()) : undefined,
-                        color: $('#singleEpicColor').val() || undefined
-                    }
+        });
+        $('#singleEpicModal').on('show.bs.modal', function (e) {
+            const id = $(e.relatedTarget).data('epic-id');
+            if (!id || Number(id) <= 0) {
+                $('#singleEpicModalLabel').text('Create Epic');
+                $('#singleEpicId').val('');
+                $('#singleEpicVersion').val('');
+                $('#singleEpicForm')[0].reset();
+                TTTaiga.Form.populateDropdowns({
+                    projectSel: '#singleEpicProject',
+                    statusSel: '#singleEpicStatus',
+                    statusType: 'epic',
+                    assigneeSel: '#singleEpicAssignee'
                 });
-            });
-            $('#singleEpicModal').on('show.bs.modal', function (e) {
-                const id = $(e.relatedTarget).data('epic-id');
-                if (!id || Number(id) <= 0) {
-                    $('#singleEpicModalLabel').text('Create Epic');
-                    $('#singleEpicId').val('');
-                    $('#singleEpicVersion').val('');
-                    $('#singleEpicForm')[0].reset();
+                return;
+            }
+            $('#singleEpicModalLabel').text('Edit Epic');
+            $('#singleEpicForm')[0].reset();
+            TTTaiga.API.get('api.php/epics/' + id, {}, {
+                success: function (epic) {
+                    $('#singleEpicId').val(epic.id);
+                    $('#singleEpicVersion').val(epic.version);
+                    $('#singleEpicSubject').val(epic.subject);
+                    $('#singleEpicDescription').val(epic.description);
+                    if (epic.color) $('#singleEpicColor').val(epic.color);
                     TTTaiga.Form.populateDropdowns({
                         projectSel: '#singleEpicProject',
                         statusSel: '#singleEpicStatus',
                         statusType: 'epic',
                         assigneeSel: '#singleEpicAssignee'
-                    });
-                    return;
-                }
-                $('#singleEpicModalLabel').text('Edit Epic');
-                $('#singleEpicForm')[0].reset();
-                TTTaiga.API.get('api.php/epics/' + id, {}, {
-                    success: function (epic) {
-                        $('#singleEpicId').val(epic.id);
-                        $('#singleEpicVersion').val(epic.version);
-                        $('#singleEpicSubject').val(epic.subject);
-                        $('#singleEpicDescription').val(epic.description);
-                        if (epic.color) $('#singleEpicColor').val(epic.color);
-                        TTTaiga.Form.populateDropdowns({
-                            projectSel: '#singleEpicProject',
-                            statusSel: '#singleEpicStatus',
-                            statusType: 'epic',
-                            assigneeSel: '#singleEpicAssignee'
                         }, {
                             project: epic.project,
                             status: epic.status,
@@ -243,11 +239,10 @@ $(document).ready(function () {
                 });
             });
 
-            taigaBindFilters((page) => TTTaiga.Epiks.load(page));
+        taigaBindFilters((page) => TTTaiga.Epiks.load(page));
 
-            taigaApplyFiltersFromUrl()
-                .then(page => TTTaiga.Epiks.load(page))
-                .catch(() => TTTaiga.Epiks.load(1));
-        }
+        taigaApplyFiltersFromUrl()
+            .then(page => TTTaiga.Epiks.load(page))
+            .catch(() => TTTaiga.Epiks.load(1));
     });
 });

@@ -1376,16 +1376,17 @@ function taigaPopulateProjectSelect($select, selectedProjectId, selectedLabel) {
 	}
 	$select.prop('disabled', true).empty().append($('<option>', { value: '', text: 'Loading projects...' }));
 
-	return $.ajax({
-		url: 'api.php/projects',
-		type: 'GET',
-		dataType: 'json',
-		headers: {
-			'Authorization': `Bearer ${window.taigaToken}`,
-			'Content-Type': 'application/json',
-			'X-Taiga-Api-Url': window.apiUrl
-		}
-	}).done(function (projects) {
+	// Use shared cache
+	const cache = TTTaiga.ProjectsCache;
+	if (cache.get()) {
+		return populateSelect(cache.get());
+	}
+
+	return cache.fetch().then(populateSelect).catch(function() {
+		$select.empty().append($('<option>', { value: '', text: 'Error loading projects' })).prop('disabled', true);
+	});
+
+	function populateSelect(projects) {
 		$select.empty().append($('<option>', { value: '', text: 'Select Project' }));
 		if (Array.isArray(projects)) {
 			projects.forEach(project => {
@@ -1404,9 +1405,7 @@ function taigaPopulateProjectSelect($select, selectedProjectId, selectedLabel) {
 			}
 		}
 		$select.prop('disabled', false).trigger('change');
-	}).fail(function () {
-		$select.empty().append($('<option>', { value: '', text: 'Error loading projects' })).prop('disabled', true);
-	});
+	}
 }
 
 var taigaBulkExecuting = false;

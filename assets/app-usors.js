@@ -49,9 +49,7 @@ $(document).ready(function () {
                 const epicInfo = firstEpic && firstEpic.subject
                     ? (firstEpic.ref ? `#${firstEpic.ref}: ${firstEpic.subject}` : firstEpic.subject)
                     : (usor.epic_extra_info ? usor.epic_extra_info.subject : (usor.epic ? `Epik #${usor.epic}` : null));
-                const epicHtml = epicInfo
-                    ? `<small class="text-muted d-block text-truncate">In Epik: <strong>${epicInfo}</strong>${moreEpics ? ` <span class="badge bg-secondary" title="Masih ada ${moreEpics} epik lain pada usor ini">+${moreEpics} epik</span>` : ''}</small>`
-                    : '';
+                const epicBadge = moreEpics ? ` <span class="badge bg-secondary" title="${taigaEscapeHtml('Masih ada ' + moreEpics + ' epik lain pada usor ini')}">+${moreEpics} epik</span>` : '';
 
                 html += `
                 <div class="col-md-6 col-lg-4">
@@ -71,12 +69,12 @@ $(document).ready(function () {
                             <div class="taiga-card-meta">
                                 <div class="row g-0">
                                     <div class="col-6">
-                                        <small class="text-muted text-truncate d-block">Assigned: <strong>${assignedTo}</strong></small>
-                                        ${epicHtml}
+                                        ${taigaTruncated('Assigned', assignedTo)}
+                                        ${epicInfo ? taigaTruncated('In Epik', epicInfo + epicBadge) : ''}
                                     </div>
                                     <div class="col-6 text-end">
-                                        <small class="text-muted text-truncate d-block">Created: <strong>${taigaFormatDateCard(usor.created_date)}</strong></small>
-                                        <small class="text-muted text-truncate d-block">Modified: <strong>${taigaFormatDateCard(usor.modified_date)}</strong></small>
+                                        ${taigaTruncated('Created', taigaFormatDateCard(usor.created_date))}
+                                        ${taigaTruncated('Modified', taigaFormatDateCard(usor.modified_date))}
                                     </div>
                                 </div>
                             </div>

@@ -45,10 +45,10 @@ $(document).ready(function () {
                             <div class="taiga-card-meta mt-2">
                                 <div class="row g-0">
                                     <div class="col-6">
-                                        <small class="text-muted text-truncate d-block">Created: <strong>${taigaFormatDateCard(proyek.created_date)}</strong></small>
+                                        ${taigaTruncated('Created', taigaFormatDateCard(proyek.created_date))}
                                     </div>
                                     <div class="col-6 text-end">
-                                        <small class="text-muted text-truncate d-block">Modified: <strong>${taigaFormatDateCard(proyek.modified_date)}</strong></small>
+                                        ${taigaTruncated('Modified', taigaFormatDateCard(proyek.modified_date))}
                                     </div>
                                 </div>
                             </div>

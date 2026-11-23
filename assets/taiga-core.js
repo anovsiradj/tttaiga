@@ -7,6 +7,50 @@
     if (!globalThis.apiUrl) globalThis.apiUrl = session.apiUrl || null;
 })();
 
+// --- Shared Project Cache (TTTaiga.ProjectsCache) ---
+// In-memory cache for /projects to avoid repeated API calls
+window.TTTaiga = window.TTTaiga || {};
+TTTaiga.ProjectsCache = {
+    data: null,
+    loading: false,
+    promise: null,
+
+    get: function() {
+        return this.data;
+    },
+
+    set: function(projects) {
+        this.data = projects;
+        this.loading = false;
+        this.promise = null;
+    },
+
+    fetch: function() {
+        if (this.data) {
+            return Promise.resolve(this.data);
+        }
+        if (this.loading && this.promise) {
+            return this.promise;
+        }
+        this.loading = true;
+        this.promise = TTTaiga.API.get('api.php/projects', {}).then(function(response) {
+            this.set(response);
+            return this.data;
+        }.bind(this)).catch(function(err) {
+            this.loading = false;
+            this.promise = null;
+            throw err;
+        }.bind(this));
+        return this.promise;
+    },
+
+    invalidate: function() {
+        this.data = null;
+        this.loading = false;
+        this.promise = null;
+    }
+};
+
 // --- Date Formatting for Cards ---
 // Format: yyyy/mm/dd with Bootstrap tooltip showing raw value
 
@@ -22,6 +66,13 @@ function taigaFormatDateCard(value) {
     // Bootstrap tooltip with RAW value from API (always top)
     const rawValue = taigaEscapeHtml(String(value));
     return `<span class="taiga-date-card" data-bs-toggle="tooltip" data-bs-placement="top" title="${rawValue}">${shortDate}</span>`;
+}
+
+// Helper: escape and add title for truncated text
+function taigaTruncated(label, value) {
+    const full = label + ' ' + value;
+    const escaped = taigaEscapeHtml(full);
+    return `<small class="text-muted text-truncate d-block" title="${escaped}">${label}: <strong>${value}</strong></small>`;
 }
 
 function taigaFormatDateTime(value) {
