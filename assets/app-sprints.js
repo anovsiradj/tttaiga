@@ -7,6 +7,9 @@ $(document).ready(function () {
     const config = window.taigaConfig || {};
     window.apiUrl = window.apiUrl || config.servers?.default?.api_url;
 
+    // Load projects first for sprint project names
+    let allProjects = [];
+
     TTTaiga.Sprints = {
         load: function (page = 1) {
             taigaReplaceUrlQuery({ ...taigaGetFilterParams(), page: page });
@@ -32,6 +35,8 @@ $(document).ready(function () {
             }
             let html = '<div class="row taiga-list-grid">';
             sprints.forEach(sprint => {
+                const project = allProjects.find(p => p.id === sprint.project) || {};
+                const projectName = project.name || (sprint.project_extra_info ? sprint.project_extra_info.name : 'Unknown Project');
                 const statusBadge = sprint.closed ? '<span class="badge bg-secondary">Closed</span>' : '<span class="badge bg-success">Open</span>';
                 html += `
                 <div class="col-md-6 col-lg-4">
@@ -46,6 +51,7 @@ $(document).ready(function () {
                             <div class="taiga-card-meta mt-2">
                                 <div class="row g-0">
                                     <div class="col-6">
+                                        <small class="text-muted text-truncate d-block">Project: <strong>${projectName}</strong></small>
                                         <small class="text-muted text-truncate d-block">Start: <strong>${taigaFormatDateCard(sprint.estimated_start)}</strong></small>
                                         <small class="text-muted text-truncate d-block">Created: <strong>${taigaFormatDateCard(sprint.created_date)}</strong></small>
                                     </div>
@@ -238,6 +244,13 @@ $(document).ready(function () {
     });
     $('#bulkDeleteSprintModal').on('show.bs.modal', () => TTTaiga.Sprints.deleteBulk());
     $('#confirmBulkDeleteSprints').on('click', () => TTTaiga.Sprints.confirmDeleteBulk());
+
+    // Load projects for project name display in sprint cards
+    TTTaiga.API.get('api.php/projects', {}, {
+        success: function (projects) {
+            allProjects = projects;
+        }
+    });
 
     taigaBindFilters((page) => TTTaiga.Sprints.load(page));
     taigaApplyFiltersFromUrl()

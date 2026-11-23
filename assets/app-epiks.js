@@ -45,6 +45,7 @@ $(document).ready(function () {
                 const statusBadge = taigaRenderStatusBadge(statusInfo);
                 const assignedTo = epic.assigned_to_extra_info ? epic.assigned_to_extra_info.full_name_display : (epic.assigned_to ? 'User ID: ' + epic.assigned_to : 'Unassigned');
                 const owner = epic.owner_extra_info ? epic.owner_extra_info.full_name_display : 'Unknown';
+                const projectName = project.name || (epic.project_extra_info ? epic.project_extra_info.name : 'Unknown Project');
 
                 const refHtml = epic.ref ? `<small class="text-muted mt-1">#${epic.ref}</small>` : '';
 
@@ -67,6 +68,7 @@ $(document).ready(function () {
                                 <div class="row g-0">
                                     <div class="col-6">
                                         <small class="text-muted text-truncate d-block">Assigned: <strong>${assignedTo}</strong></small>
+                                        <small class="text-muted text-truncate d-block">Project: <strong>${projectName}</strong></small>
                                     </div>
                                     <div class="col-6 text-end">
                                         <small class="text-muted text-truncate d-block">Created: <strong>${taigaFormatDateCard(epic.created_date)}</strong></small>
