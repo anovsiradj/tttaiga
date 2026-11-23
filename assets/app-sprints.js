@@ -17,6 +17,23 @@ $(document).ready(function () {
 
             $('#sprintsContent').html(`<div class="loading-spinner text-center p-3"><div class="spinner-border text-primary" role="status"></div></div>`);
 
+            // Ensure projects are loaded before rendering sprints
+            if (allProjects.length === 0) {
+                TTTaiga.API.get('api.php/projects', {}, {
+                    success: function (projects) {
+                        allProjects = projects;
+                        this.fetchSprints(params);
+                    }.bind(this),
+                    onError: function () {
+                        // Fallback: fetch sprints anyway, project_extra_info will be used
+                        this.fetchSprints(params);
+                    }.bind(this)
+                });
+            } else {
+                this.fetchSprints(params);
+            }
+        },
+        fetchSprints: function (params) {
             TTTaiga.API.get('api.php/milestones', params, {
                 success: function (sprints, status, xhr) {
                     this.render(sprints, xhr);
@@ -244,13 +261,6 @@ $(document).ready(function () {
     });
     $('#bulkDeleteSprintModal').on('show.bs.modal', () => TTTaiga.Sprints.deleteBulk());
     $('#confirmBulkDeleteSprints').on('click', () => TTTaiga.Sprints.confirmDeleteBulk());
-
-    // Load projects for project name display in sprint cards
-    TTTaiga.API.get('api.php/projects', {}, {
-        success: function (projects) {
-            allProjects = projects;
-        }
-    });
 
     taigaBindFilters((page) => TTTaiga.Sprints.load(page));
     taigaApplyFiltersFromUrl()
