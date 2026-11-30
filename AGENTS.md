@@ -1,28 +1,42 @@
-# AGENT ENTRYPOINT
+# AGENT MANDATORY BOOTSTRAP PROTOCOL
 
-**MANDATORY BOOTSTRAP PROTOCOL:**
 Before processing any user request or analyzing code, execute this exact sequence:
 
 1. **CALL TOOL:** Read `./.agents/BRAINS.md` IMMEDIATELY.
 2. **APPLY:** Enforce all directives in `BRAINS.md` as non-negotiable system rules for this session.
 3. **PROCEED:** Only after reading `BRAINS.md`, begin executing the user prompt.
 
-*Constraint: Do not skip Step 1. Do not load raw context files in `./.agents/brains/` until `BRAINS.md` logic is initialized.*# Development Guidelines
+*Constraint: Do not skip Step 1. Do not load raw context files in `./.agents/brains/` until `BRAINS.md` logic is initialized.*
+
+# Agent Mandatory Instructions
+
+Before performing any task, you MUST read and follow `.agents/BEHAVIOR.md`.
+
+These instructions define your mandatory operating behavior, decision-making boundaries, and execution rules.
+
+**All instructions in that file are mandatory. Do not ignore, override, or selectively follow them.**
 
 ## Git, Commit & Changes
 
-Do not run any git commit, push, or pull unless explicitly instructed.
+### Authorization
+- Never run `git commit`, `git push`, or `git pull` without explicit user instruction.
+- Authorization is one-time and applies only to the explicitly requested operation. It expires immediately after completion.
+- Previous authorization never carries over to subsequent tasks. Every operation requires fresh authorization.
 
+### Commit Message
 When creating or amending commits, always append a `Co-Authored-By: {name} <{email}>` trailer at the very end of the message.
 
-Leave one blank line between the commit body and the trailer.
-Replace `{name}` with your full model identity and version.  
-If no email is available, omit the entire `<{email}>` part.
+- Replace `{name}` with your full model identity and version.
+- If no email is available, omit the entire `<{email}>` part.
+- Leave one blank line between the commit body and the trailer.
 
-When committing, do not hesitate—immediately stage your changed files.
-If you detect other changes that did not originate from you, ignore them.
-They are from me or another agent working concurrently. Other changes are outside your scope; do not panic or error out.
-Focus solely on completing your own commit.
+### Staging & Changes
+- When explicitly instructed to commit, immediately stage your changed files.
+- Ignore changes that did not originate from you. They belong to the user or other agents.
+- Focus solely on your own changes.
+
+### Scope Restriction
+Commit, push, and pull are independent operations. Authorization for one does not authorize the others.
 
 ## Debug & Test
 - hanya boleh sentuh epic/sprint/usor/task/isu yang berada di proyek "TTTaiga" (ID: 107)
