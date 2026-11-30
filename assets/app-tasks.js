@@ -13,7 +13,7 @@ $(document).ready(function () {
         pagination: TTTaiga.Selectors.$('#tasksPagination'),
         checkbox:  '.task-checkbox',
         master:    TTTaiga.Selectors.$('#masterCheckbox'),
-        search:    TTTaiga.Selectors.$('#searchInput'),
+        search:    TTTaiga.Selectors.$(TTTaiga.Selectors.strings.search),
         submit:    TTTaiga.Selectors.$('#submitSingleTask')
     };
 

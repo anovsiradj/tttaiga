@@ -25,19 +25,21 @@ TTTaiga.Select2ScrollCache = {};
  * Reduces repeated DOM lookups and makes selectors easy to maintain.
  *
  * Groups:
- *   filter      — standard list page filter inputs/selects
+ *   search      — global search input
+ *   filter      — dropdown filters (Select2)
  *   bulkBar     — sticky bulk action bar elements
  *   common      — globally reused elements (master checkbox, refresh, logout)
  *
  * Usage:
- *   TTTaiga.Selectors.strings.filter.project   -> '#projectSelect'
+ *   TTTaiga.Selectors.strings.search         -> '#searchInput'
+ *   TTTaiga.Selectors.strings.filter.project -> '#projectSelect'
  *   TTTaiga.Selectors.$('#projectSelect')      -> cached jQuery object
  *   TTTaiga.Selectors.resetCache()             — clear cache after DOM changes
  */
 TTTaiga.Selectors = {
     strings: {
+        search:      '#searchInput',
         filter: {
-            search:      '#searchInput',
             project:     '#projectSelect',
             status:      '#statusSelect',
             epic:        '#epicSelect',
@@ -742,7 +744,7 @@ function taigaBulkSelectionCallback(checkedCount) {
  */
 function taigaGetFilterParams() {
 	const params = {};
-	const q = TTTaiga.Selectors.$(TTTaiga.Selectors.strings.filter.search).val()?.trim();
+	const q = TTTaiga.Selectors.$(TTTaiga.Selectors.strings.search).val()?.trim();
 	const project = TTTaiga.Selectors.$(TTTaiga.Selectors.strings.filter.project).val();
 	const status = TTTaiga.Selectors.$(TTTaiga.Selectors.strings.filter.status).val();
 	const epic = TTTaiga.Selectors.$(TTTaiga.Selectors.strings.filter.epic).val();
@@ -942,7 +944,7 @@ function taigaBindFilters(onFilterChange) {
 	let searchTimeout;
 
 	// Search input with debounce
-	TTTaiga.Selectors.$(TTTaiga.Selectors.strings.filter.search).on('input', function () {
+	TTTaiga.Selectors.$(TTTaiga.Selectors.strings.search).on('input', function () {
 		clearTimeout(searchTimeout);
 		searchTimeout = setTimeout(() => onFilterChange(1), 500);
 	});
@@ -1114,7 +1116,7 @@ function taigaBindFilters(onFilterChange) {
 		allowClear: true
 	});
 
-	// Dropdown and Select2 changes
+	// Dropdown and Select2 changes (search has own input+debounce handler)
 	const filterSelectorString = Object.values(TTTaiga.Selectors.strings.filter).join(', ');
 	const $selectors = $(filterSelectorString);
 	$selectors.on('change', function () {
@@ -1946,8 +1948,8 @@ function taigaApplyFiltersFromUrl() {
         return $.when.apply($, jobs);
     };
 
-    if (q && $('#searchInput').length) {
-        $('#searchInput').val(q);
+    if (q && TTTaiga.Selectors.$(TTTaiga.Selectors.strings.search).length) {
+        TTTaiga.Selectors.$(TTTaiga.Selectors.strings.search).val(q);
     }
     if (orderBy && $('#sortSelect').length) {
         $('#sortSelect').val(orderBy).trigger('change');
