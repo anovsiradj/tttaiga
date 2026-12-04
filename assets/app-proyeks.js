@@ -1,5 +1,5 @@
 $(document).ready(function () {
-    if (!window.taigaToken) { window.location.href = 'login.php'; return; }
+    if (!window.taigaToken) { tttaigaAuthRedirect(); return; }
 
     const config = window.taigaConfig || {};
     window.apiUrl = window.apiUrl || config.servers?.default?.api_url;

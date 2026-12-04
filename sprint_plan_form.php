@@ -449,6 +449,7 @@ require __DIR__ . '/app/init.php';
 
 	<script src="assets/taiga.js?v=<?php echo filemtime(__DIR__ . '/assets/taiga.js'); ?>"></script>
     <script src="assets/taiga-core.js?v=<?php echo filemtime(__DIR__ . '/assets/taiga-core.js'); ?>"></script>
+    <script src="assets/auth-redirect.js?v=<?php echo filemtime(__DIR__ . '/assets/auth-redirect.js'); ?>"></script>
     <script src="assets/app-sprint-planning.js?v=<?php echo filemtime(__DIR__ . '/assets/app-sprint-planning.js'); ?>"></script>
 
 	<script>

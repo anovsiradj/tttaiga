@@ -105,13 +105,15 @@ require __DIR__ . '/app/init.php';
 
 	<script src="assets/taiga.js"></script>
 
+	<script src="assets/auth-redirect.js"></script>
+
 	<script>
 		$(document).ready(function () {
 			const session = window.TTTaigaSession || {};
 			const token = session.authenticated ? 'session' : null;
 
 			if (!token) {
-				window.location.href = 'login.php';
+				tttaigaAuthRedirect();
 				return;
 			}
 

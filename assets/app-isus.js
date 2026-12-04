@@ -1,6 +1,6 @@
 $(document).ready(function () {
     if (!window.taigaToken) {
-        window.location.href = 'login.php';
+        tttaigaAuthRedirect();
         return;
     }
 

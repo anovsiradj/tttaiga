@@ -74,6 +74,7 @@ $bulkActions = '
 	<script src="assets/taiga.js?v=<?php echo filemtime(__DIR__ . '/assets/taiga.js'); ?>"></script>
 	    <!-- New Architecture -->
     <script src="assets/taiga-core.js?v=<?php echo filemtime(__DIR__ . '/assets/taiga-core.js'); ?>"></script>
+    <script src="assets/auth-redirect.js?v=<?php echo filemtime(__DIR__ . '/assets/auth-redirect.js'); ?>"></script>
     <script src="assets/app-isus.js?v=<?php echo filemtime(__DIR__ . '/assets/app-isus.js'); ?>"></script>
 
 
