@@ -28,10 +28,11 @@ final class WebIntegrationTest extends TestCase
 	public function testProtectedPageRedirectsToLoginWithoutSession(): void
 	{
 		$response = self::request('GET', 'proyeks.php');
+		$expectedReturn = parse_url(self::$baseUrl, PHP_URL_PATH) . 'proyeks.php';
 
 		self::assertSame(302, $response['status']);
-		self::assertMatchesRegularExpression(
-			'/^login\.php\?redirect=/',
+		self::assertSame(
+			'login.php?redirect=' . urlencode($expectedReturn),
 			(string) self::header($response, 'Location')
 		);
 	}
@@ -42,7 +43,34 @@ final class WebIntegrationTest extends TestCase
 
 		self::assertSame(401, $response['status']);
 		self::assertSame(
-			['error' => 'Session expired'],
+			['error' => 'Session expired', 'redirect' => 'login.php'],
+			json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)
+		);
+		self::assertSame('login.php', self::header($response, 'Location'));
+	}
+
+	public function testApiProxyUnauthorizedCarriesRefererReturnUrl(): void
+	{
+		$referer = self::$baseUrl . 'isus.php?q=abc';
+		$expectedReturn = parse_url($referer, PHP_URL_PATH) . '?q=abc';
+
+		$response = self::request(
+			'GET',
+			'api.php/projects',
+			null,
+			["Referer: {$referer}"]
+		);
+
+		self::assertSame(401, $response['status']);
+		self::assertSame(
+			'login.php?redirect=' . urlencode($expectedReturn),
+			self::header($response, 'Location')
+		);
+		self::assertSame(
+			[
+				'error' => 'Session expired',
+				'redirect' => 'login.php?redirect=' . urlencode($expectedReturn),
+			],
 			json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)
 		);
 	}

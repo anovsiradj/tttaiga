@@ -59,7 +59,7 @@ if (!$apiUrl) {
 }
 
 if (!$isAuthRequest && !tttaiga_is_authenticated()) {
-	tttaiga_json_error(401, 'Session expired');
+	tttaiga_json_unauthorized(tttaiga_referer_return_uri());
 }
 
 $cacheablePaths = [

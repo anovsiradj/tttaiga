@@ -33,6 +33,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
 $pageTitle = 'Login';
 $redirect = $_GET['redirect'] ?? 'proyeks.php';
+
+// idempotent: jangan redirect balik ke login.php setelah login sukses
+if (basename((string) parse_url($redirect, PHP_URL_PATH)) === 'login.php') {
+	$redirect = 'proyeks.php';
+}
 ?>
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="auto">
@@ -186,6 +191,7 @@ $redirect = $_GET['redirect'] ?? 'proyeks.php';
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
+	<script src="assets/auth-redirect.js"></script>
 	<script src="assets/app.js"></script>
 		<script>
 		$(document).ready(function () {
