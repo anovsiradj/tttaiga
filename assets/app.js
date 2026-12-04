@@ -6,9 +6,7 @@
 	globalThis.apiUrl = session.apiUrl || null;
 })()
 
-function tttaigaClearAuthState() {
-	window.location.href = 'login.php';
-}
+// auth-clear/redirect → SSoT: assets/auth-redirect.js
 
 function tttaigaSanitizeHtml(html) {
 	const template = document.createElement('template');
@@ -62,17 +60,4 @@ function tttaigaInstallHtmlSanitizer() {
 
 $(document).ready(function () {
 	tttaigaInstallHtmlSanitizer();
-
-	$(document).ajaxError(function (_event, xhr, settings) {
-		const url = settings && settings.url ? String(settings.url) : '';
-		if (xhr.status === 401 && url.indexOf('api.php') !== -1 && !window.location.pathname.endsWith('login.php')) {
-			tttaigaClearAuthState();
-		}
-	});
-
-	$('#logoutBtn').on('click', function () {
-		$.post('login.php', { action: 'logout' }).always(function () {
-			tttaigaClearAuthState();
-		});
-	});
 });

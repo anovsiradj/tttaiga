@@ -85,7 +85,7 @@ function taigaFormatDateTime(value) {
 window.TTTaiga = { ...window.TTTaiga,
     API: {
         _clearAuth: function () {
-            window.location.href = 'login.php';
+            tttaigaAuthRedirect();
         },
         _headers: function () {
             return {
@@ -96,7 +96,7 @@ window.TTTaiga = { ...window.TTTaiga,
         },
         _handleError: function (xhr, url) {
             if ((xhr.status === 401 || xhr.status === 403) && url.indexOf('api.php') !== -1 && !window.location.pathname.endsWith('login.php')) {
-                this._clearAuth();
+                tttaigaAuthRedirect();
             }
             return xhr;
         },
@@ -738,24 +738,7 @@ tttaigaEnsureSharedFiltersInUrl();
 $(document).ready(function () {
     tttaigaInstallHtmlSanitizer();
     tttaigaBindSharedFilterNavigation();
-
-    $(document).ajaxError(function (_event, xhr, settings) {
-        const url = settings && settings.url ? String(settings.url) : '';
-        if (xhr.status === 401 && url.indexOf('api.php') !== -1 && !window.location.pathname.endsWith('login.php')) {
-            tttaigaClearAuthState();
-        }
-    });
-
-    $('#logoutBtn').on('click', function () {
-        $.post('login.php', { action: 'logout' }).always(function () {
-            tttaigaClearAuthState();
-        });
-    });
 });
-
-function tttaigaClearAuthState() {
-    window.location.href = 'login.php';
-}
 
 // Initialize Bootstrap tooltips for date cards
 function taigaInitTooltips() {
