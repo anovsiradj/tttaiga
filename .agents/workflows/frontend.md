@@ -14,6 +14,11 @@ Frontend calls the Taiga API through the local proxy (`api.php`) using jQuery AJ
 
 Pemetaan session → global dilakukan `assets/taiga-core.js`. `assets/app.js` (versi lama) hanya dimuat `login.php`.
 
+## Auth Redirect (SSoT: `assets/auth-redirect.js`, di-load semua page)
+- `tttaigaAuthRedirect(returnUrl?)` → navigasi ke `login.php?redirect=<return-uri>`; no-op kalau sudah di login.php (idempotent)
+- Dipakai: guard inline `*.php`, guard `assets/app-*.js`, handler 401 XHR (utamakan `Location` header dari api.php/Referer, fallback current URL), tombol `#logoutBtn`
+- Server side: `tttaiga_login_url()`/`tttaiga_json_unauthorized()` di `app/init.php` — format URL identik. Detail: `.agents/brains/tech-redirect.md`
+
 ## Standard Request Pattern
 Use `api.php<endpoint>` and always include these headers:
 - `Authorization: Bearer <token>`
