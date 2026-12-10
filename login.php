@@ -32,11 +32,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 }
 
 $pageTitle = 'Login';
-$redirect = $_GET['redirect'] ?? 'proyeks.php';
+$redirect = trim((string) ($_GET['redirect'] ?? 'proyeks.php'));
 
-// idempotent: jangan redirect balik ke login.php setelah login sukses
-if (basename((string) parse_url($redirect, PHP_URL_PATH)) === 'login.php') {
+// idempotent: target kosong/login.php difallback ke default
+if ($redirect === '' || basename((string) parse_url($redirect, PHP_URL_PATH)) === 'login.php') {
 	$redirect = 'proyeks.php';
+}
+
+// session sudah valid (mis. login berhasil di tab lain) → lempar ke tujuan,
+// jangan render form login lagi
+if (tttaiga_is_authenticated()) {
+	header('Location: ' . $redirect);
+	exit;
 }
 ?>
 <!DOCTYPE html>

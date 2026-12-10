@@ -169,6 +169,40 @@ final class WebIntegrationTest extends TestCase
 		);
 	}
 
+	public function testLoginPageBouncesAuthenticatedSessionToReturnUrl(): void
+	{
+		$login = self::request('POST', 'login.php', [
+			'action' => 'login',
+			'taiga_token' => 'integration-test-token',
+			'taiga_user' => json_encode([
+				'id' => 321,
+				'username' => 'integration-test-user',
+			], JSON_THROW_ON_ERROR),
+			'taiga_api_url' => self::$allowedApiUrl,
+		]);
+
+		$cookie = self::sessionCookie($login);
+		self::assertNotNull($cookie, 'Login response did not create a PHP session cookie.');
+
+		// tab lain yang masih di login.php?redirect=<laman asal> → balik ke laman asal
+		$returnUri = parse_url(self::$baseUrl, PHP_URL_PATH) . 'usors.php?q=abc';
+
+		$bounceWithParam = self::request(
+			'GET',
+			'login.php?redirect=' . urlencode($returnUri),
+			headers: ["Cookie: {$cookie}"]
+		);
+
+		self::assertSame(302, $bounceWithParam['status']);
+		self::assertSame($returnUri, (string) self::header($bounceWithParam, 'Location'));
+
+		// tanpa param → default proyeks.php, bukan form login lagi
+		$bounceDefault = self::request('GET', 'login.php', headers: ["Cookie: {$cookie}"]);
+
+		self::assertSame(302, $bounceDefault['status']);
+		self::assertSame('proyeks.php', (string) self::header($bounceDefault, 'Location'));
+	}
+
 	public function testApiPreflightReturnsProxyCorsContract(): void
 	{
 		$response = self::request('OPTIONS', 'api.php/projects');

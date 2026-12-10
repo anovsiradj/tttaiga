@@ -7,7 +7,8 @@
 ## IDEMPOTENT RULE (kedua sisi)
 - basename(path) === 'login.php' → `login.php` polos (tanpa param, anti-loop)
 - JS: `tttaigaAuthRedirect()` no-op kalau sudah di login.php
-- login.php: param redirect yg targetnya login.php → fallback `proyeks.php`
+- login.php: param redirect yg kosong/targetnya login.php → fallback `proyeks.php`
+- BOUNCE-OUT login.php: kalau `tttaiga_is_authenticated()` → `header('Location: ' . $redirect)` (mis. login berhasil di tab lain; tab yang masih buka login.php tinggal refresh → balik ke laman asal, tak render form lagi)
 - Return-URI format: PHP `REQUEST_URI`/Referer path+query (no hash); JS `pathname+search+hash`
 
 ## SERVER-SIDE (page load)
@@ -42,3 +43,4 @@
 - Unit `tests/Unit/AuthRedirectTest.php`: login_url encode + idempotent + referer extract (require init.php di CLI; `ini_set('session.save_path', sys_get_temp_dir())` dulu)
 - Integration: page 302 exact `login.php?redirect=<urlencoded>`; api.php 401 + Location plain (no referer); api.php 401 + Location dari Referer
 - Verified live (chrome-devtools): server guard w/ query, login→back, XHR 401→login?redirect=..., logout→login?redirect=..., `?redirect=login.php`→no loop→proyeks.php
+- 2-tab scenario: tab A+B di login.php (redirect=laman asal masing-masing), login di tab A → tasks; refresh tab B → bounce ke usors.php?q=abc (return-URL per tab dipertahankan); login.php tanpa param + authenticated → proyeks.php
